@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carga de datos del personal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+  /* ============================================================
+     CONFIGURACIÓN — PEGÁ ACÁ LA URL DE TU APPS SCRIPT (/exec)
+     ============================================================
+     La URL se configura abajo en el <script>, variable GS-URL.
+     ============================================================ */
+  :root{
+    --tinta:#0B2A6B;
+    --tinta-2:#0B3CBC;
+    --crema:#F4EFE6;
+    --crema-2:#EDE6D6;
+    --oro:#C8A24A;
+    --rojo:#B91C1C;
+    --verde:#15803D;
+    --gris:#6B7280;
+    --borde:#D8CFBC;
+    --sombra:0 12px 40px rgba(11,42,107,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Hanken Grotesk','Segoe UI',system-ui,sans-serif;
+    color:var(--tinta);
+    background:
+      radial-gradient(1200px 600px at 110% -10%, rgba(200,162,74,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(11,60,188,.12), transparent 55%),
+      var(--crema);
+    min-height:100%;
+    padding:24px 16px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .marca{
+    display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:22px;
+  }
+  .marca .logo{
+    width:46px;height:46px;border-radius:13px;
+    background:linear-gradient(135deg,var(--tinta-2),var(--tinta));
+    color:#fff;display:grid;place-items:center;font-family:'Fraunces',serif;
+    font-weight:700;font-size:24px;line-height:1;box-shadow:0 6px 18px rgba(11,42,107,.35);
+  }
+  .marca .nombre{font-family:'Fraunces',serif;font-weight:600;font-size:26px;letter-spacing:.2px}
+  .marca .nombre small{display:block;font-family:'Hanken Grotesk';font-weight:500;font-size:12px;color:var(--gris);letter-spacing:1.5px;text-transform:uppercase}
+  .card{
+    background:#fff;border:1px solid var(--borde);border-radius:22px;
+    box-shadow:var(--sombra);overflow:hidden;
+  }
+  .card-head{
+    padding:30px 34px 22px;
+    background:linear-gradient(180deg,#fff, #FbF8F2);
+    border-bottom:1px solid var(--borde);
+  }
+  .card-head h1{font-family:'Fraunces',serif;font-weight:600;font-size:27px;line-height:1.15}
+  .card-head p{margin-top:8px;color:var(--gris);font-size:14.5px;line-height:1.5;max-width:56ch}
+  .card-body{padding:26px 34px 30px}
+  .seccion-tit{
+    font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--tinta-2);
+    text-transform:uppercase;letter-spacing:1.5px;margin:26px 0 14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .seccion-tit:first-child{margin-top:4px}
+  .seccion-tit::after{content:"";flex:1;height:1px;background:var(--borde)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .full{grid-column:1 / -1}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;font-weight:600;color:var(--tinta)}
+  .field label .req{color:var(--rojo);margin-left:2px}
+  .field input, .field textarea{
+    font-family:inherit;font-size:16px;color:var(--tinta);
+    padding:13px 14px;border:1.5px solid var(--borde);border-radius:12px;
+    background:#FCFAF5;transition:border-color .15s, box-shadow .15s, background .15s;
+    width:100%;-webkit-appearance:none;appearance:none;
+  }
+  .field input::placeholder{color:#B7AE9C}
+  .field input:focus, .field textarea:focus{
+    outline:none;border-color:var(--tinta-2);background:#fff;
+    box-shadow:0 0 0 4px rgba(11,60,188,.1);
+  }
+  .field .hint{font-size:11.5px;color:var(--gris)}
+  .talles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .talles{grid-template-columns:1fr 1fr}
+    .card-head,.card-body{padding-left:20px;padding-right:20px}
+  }
+  .acciones{margin-top:30px;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .btn{
+    font-family:inherit;font-weight:700;font-size:16px;letter-spacing:.3px;
+    border:none;border-radius:14px;padding:15px 40px;cursor:pointer;
+    background:linear-gradient(135deg,var(--tinta-2),var(--tinta));color:#fff;
+    box-shadow:0 8px 22px rgba(11,42,107,.3);transition:transform .12s, box-shadow .12s, opacity .15s;
+    width:100%;max-width:340px;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(11,42,107,.38)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .aviso{font-size:12.5px;color:var(--gris);text-align:center;max-width:48ch;line-height:1.5}
+  .msg{
+    border-radius:13px;padding:14px 16px;font-size:14px;font-weight:600;
+    display:none;margin-top:6px;line-height:1.45;
+  }
+  .msg.err{display:block;background:#FEF2F2;color:var(--rojo);border:1px solid #FECACA}
+  .msg.ok{display:block;background:#F0FDF4;color:var(--verde);border:1px solid #BBF7D0}
+  /* Pantalla de éxito */
+  .exito{display:none;text-align:center;padding:50px 34px 56px}
+  .exito.show{display:block;animation:subir .5s ease}
+  @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .exito .check{
+    width:84px;height:84px;border-radius:50%;margin:0 auto 22px;
+    background:linear-gradient(135deg,var(--verde),#0c5e2c);color:#fff;
+    display:grid;place-items:center;font-size:42px;
+    box-shadow:0 12px 30px rgba(21,128,61,.35);
+  }
+  .exito h2{font-family:'Fraunces',serif;font-size:26px;font-weight:600;margin-bottom:10px}
+  .exito p{color:var(--gris);font-size:15px;line-height:1.55;max-width:42ch;margin:0 auto 24px}
+  .exito .btn{background:#fff;color:var(--tinta-2);border:1.5px solid var(--tinta-2);box-shadow:none;display:inline-block;width:auto}
+  .pie{text-align:center;margin-top:24px;font-size:12px;color:var(--gris)}
+  .loader{
+    display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;animation:giro .7s linear infinite;vertical-align:-3px;margin-right:8px;
+  }
+  @keyframes giro{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="marca">
+    <div class="logo">👤</div>
+    <div class="nombre">Ficha del personal<small>Carga de datos</small></div>
+  </div>
+
+  <div class="card">
+    <!-- FORMULARIO -->
+    <div id="formZona">
+      <div class="card-head">
+        <h1>Completá tus datos</h1>
+        <p>Necesitamos esta información para completar tu ficha. Completá todos los campos que puedas; los marcados con <span style="color:var(--rojo);font-weight:700">*</span> son obligatorios. Cuando termines, tocá <strong>Enviar</strong>.</p>
+      </div>
+      <div class="card-body">
+        <form id="form" autocomplete="on" novalidate>
+
+          <div class="seccion-tit">Datos personales</div>
+          <div class="grid">
+            <div class="field">
+              <label>Nombre<span class="req">*</span></label>
+              <input name="nombre" required autocapitalize="words" placeholder="Ej: María">
+            </div>
+            <div class="field">
+              <label>Apellido<span class="req">*</span></label>
+              <input name="apellido" required autocapitalize="words" placeholder="Ej: González">
+            </div>
+            <div class="field">
+              <label>DNI<span class="req">*</span></label>
+              <input name="dni" required inputmode="numeric" autocapitalize="off" placeholder="Sin puntos. Ej: 30123456">
+            </div>
+            <div class="field">
+              <label>Fecha de ingreso aproximada</label>
+              <input name="fechaIngreso" inputmode="numeric" placeholder="Ej: 03/2024 (mes/año)">
+              <span class="hint">Mes y año en que empezaste. Si no lo recordás, dejalo vacío.</span>
+            </div>
+          </div>
+
+          <div class="seccion-tit">Contacto</div>
+          <div class="grid">
+            <div class="field">
+              <label>Dirección<span class="req">*</span></label>
+              <input name="direccion" required placeholder="Calle y número">
+            </div>
+            <div class="field">
+              <label>Localidad<span class="req">*</span></label>
+              <input name="localidad" required placeholder="Ej: Lomas de Zamora">
+            </div>
+            <div class="field">
+              <label>Celular<span class="req">*</span></label>
+              <input name="celular" required inputmode="tel" autocapitalize="off" placeholder="Ej: 11 2345 6789">
+            </div>
+            <div class="field">
+              <label>Mail</label>
+              <input name="mail" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tucorreo@ejemplo.com">
+            </div>
+            <div class="field full">
+              <label>Contacto de emergencia<span class="req">*</span></label>
+              <input name="contactoEmergencia" required placeholder="Nombre, vínculo y teléfono">
+              <span class="hint">Ej: Juan González (hermano) 11 5555 4444</span>
+            </div>
+          </div>
+
+          <div class="seccion-tit">Formación</div>
+          <div class="grid">
+            <div class="field full">
+              <label>Formación académica</label>
+              <input name="formacionAcademica" placeholder="Ej: Secundario completo / Técnico en... / Universitario">
+            </div>
+          </div>
+
+          <div class="seccion-tit">Talles de indumentaria</div>
+          <div class="talles">
+            <div class="field">
+              <label>Remera</label>
+              <input name="talleRemera" placeholder="Ej: M">
+            </div>
+            <div class="field">
+              <label>Pantalón</label>
+              <input name="tallePantalon" placeholder="Ej: 42">
+            </div>
+            <div class="field">
+              <label>Buzo</label>
+              <input name="talleBuzo" placeholder="Ej: L">
+            </div>
+            <div class="field">
+              <label>Zapatos</label>
+              <input name="talleZapatos" placeholder="Ej: 41">
+            </div>
+          </div>
+
+          <div class="acciones">
+            <div id="msg" class="msg"></div>
+            <button type="submit" id="btnEnviar" class="btn">Enviar mis datos</button>
+            <div class="aviso">Tus datos se guardan de forma segura. No vas a poder modificarlos después de enviarlos, así que revisá que estén bien antes de confirmar.</div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE ÉXITO -->
+    <div id="exito" class="exito">
+      <div class="check">✓</div>
+      <h2>¡Datos enviados!</h2>
+      <p>Recibimos tu información correctamente. ¡Gracias! Ya podés cerrar esta página.</p>
+      <button class="btn" onclick="location.reload()">Cargar otra persona</button>
+    </div>
+  </div>
+
+  <div class="pie">Formulario de carga de datos</div>
+</div>
+
+<script>
+/* ============================================================
+   ⬇⬇⬇  PEGÁ ACÁ LA URL DEL APPS SCRIPT DEL SHEET DE CARGA  ⬇⬇⬇
+   (el Sheet NUEVO y separado, no el de la app). Termina en /exec.
+   Es la misma URL que ponés en la app, en CARGA_EMP_URL.
+   ============================================================ */
+const GS_URL = 'https://script.google.com/macros/s/AKfycbzDffAESXuFyWTT9V38b_wogKNDwFVYf4N0wpCyF5mt-QROwgQXNpvhmSdofVdpAJmHOg/exec';
+/* ============================================================ */
+
+const form = document.getElementById('form');
+const btn = document.getElementById('btnEnviar');
+const msg = document.getElementById('msg');
+
+function mostrarMsg(texto, tipo){
+  msg.textContent = texto;
+  msg.className = 'msg ' + tipo;
+}
+
+function limpiarMsg(){ msg.className = 'msg'; msg.textContent=''; }
+
+form.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  limpiarMsg();
+
+  const datos = Object.fromEntries(new FormData(form).entries());
+  // Validación de obligatorios
+  const obligatorios = {
+    nombre:'Nombre', apellido:'Apellido', dni:'DNI',
+    direccion:'Dirección', localidad:'Localidad', celular:'Celular',
+    contactoEmergencia:'Contacto de emergencia'
+  };
+  const faltan = Object.keys(obligatorios).filter(k => !String(datos[k]||'').trim());
+  if(faltan.length){
+    mostrarMsg('Faltan completar: ' + faltan.map(k=>obligatorios[k]).join(', ') + '.', 'err');
+    const primero = form.querySelector(`[name="${faltan[0]}"]`);
+    if(primero) primero.focus();
+    return;
+  }
+  if(GS_URL.includes('PEGAR_AQUI')){
+    mostrarMsg('⚠ Falta configurar la dirección de envío. Avisale al administrador.', 'err');
+    return;
+  }
+
+  // Limpiar espacios
+  Object.keys(datos).forEach(k => datos[k] = String(datos[k]).trim());
+
+  btn.disabled = true;
+  const txtOriginal = btn.textContent;
+  btn.innerHTML = '<span class="loader"></span>Enviando...';
+
+  try{
+    // Usamos text/plain para evitar el preflight CORS de Apps Script.
+    const resp = await fetch(GS_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'carga_empleado', data: datos })
+    });
+    const texto = await resp.text();
+    let out;
+    try{ out = JSON.parse(texto); }
+    catch(_){ throw new Error('Respuesta inesperada del servidor. Verificá que la URL termine en /exec.'); }
+    if(out && out.ok){
+      document.getElementById('formZona').style.display='none';
+      document.getElementById('exito').classList.add('show');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }else{
+      throw new Error((out && out.error) || 'No se pudo guardar.');
+    }
+  }catch(err){
+    mostrarMsg('Hubo un problema al enviar: ' + err.message + '. Revisá tu conexión e intentá de nuevo.', 'err');
+    btn.disabled = false;
+    btn.textContent = txtOriginal;
+  }
+});
+</script>
+</body>
+</html>
