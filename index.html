@@ -162,8 +162,8 @@
             </div>
             <div class="field">
               <label>Fecha de ingreso aproximada</label>
-              <input name="fechaIngreso" inputmode="numeric" placeholder="Ej: 03/2024 (mes/año)">
-              <span class="hint">Mes y año en que empezaste. Si no lo recordás, dejalo vacío.</span>
+              <input name="fechaIngreso" type="date">
+              <span class="hint">Tocá para abrir el calendario. Si no la recordás, dejala vacía.</span>
             </div>
           </div>
 
@@ -186,8 +186,8 @@
               <input name="mail" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tucorreo@ejemplo.com">
             </div>
             <div class="field full">
-              <label>Contacto de emergencia<span class="req">*</span></label>
-              <input name="contactoEmergencia" required placeholder="Nombre, vínculo y teléfono">
+              <label>Contacto de emergencia</label>
+              <input name="contactoEmergencia" placeholder="Nombre, vínculo y teléfono">
               <span class="hint">Ej: Juan González (hermano) 11 5555 4444</span>
             </div>
           </div>
@@ -269,8 +269,7 @@ form.addEventListener('submit', async (ev)=>{
   // Validación de obligatorios
   const obligatorios = {
     nombre:'Nombre', apellido:'Apellido', dni:'DNI',
-    direccion:'Dirección', localidad:'Localidad', celular:'Celular',
-    contactoEmergencia:'Contacto de emergencia'
+    direccion:'Dirección', localidad:'Localidad', celular:'Celular'
   };
   const faltan = Object.keys(obligatorios).filter(k => !String(datos[k]||'').trim());
   if(faltan.length){
